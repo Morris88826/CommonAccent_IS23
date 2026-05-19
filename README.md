@@ -33,6 +33,8 @@ Evaluated on the paper's original test set using `wav2vec2-large-xlsr-53` fine-t
 | Bermudian | 82.76% |
 | Hong Kong | 73.33% |
 
+> **Note on data leakage.** The original authors split by utterance count — not by speaker. Their procedure merges the original Common Voice train/dev/test splits into a single pool, then re-partitions by sampling up to 100 utterances per accent for dev and test. Since no speaker-level separation is enforced, the same speaker can appear in both train and test. Given that accent classifiers are likely to exploit speaker-specific cues (voice timbre, speaking rate, etc.), this may inflate the reported accuracies above what would be expected on truly held-out speakers. The high per-class numbers above should be interpreted with this caveat in mind.
+
 ---
 
 ## Overview
