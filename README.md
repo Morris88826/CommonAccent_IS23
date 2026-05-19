@@ -1,22 +1,24 @@
-# CommonAccent — Data & Evaluation
+# CommonAccent
 
-Reproduction code and data preparation for the CommonAccent paper. The original work released model weights but no preprocessing pipeline or evaluation scripts; this repo fills that gap.
+A clean-up repository for the CommonAccent paper by Zuluaga-Gomez et al. This repo provides organized data splits and evaluation code to accompany the original work.
 
 > **Paper:** Zuluaga-Gomez, J., Ahmed, S., Visockas, D., & Subakan, C. (2023). *CommonAccent: Exploring Large Acoustic Pretrained Models for Accent Classification Based on Common Voice.* Interspeech 2023. [[arXiv]](https://arxiv.org/abs/2305.18283)
+>
+> **Original repository:** [JuanPZuluaga/accent-recog-slt2022](https://github.com/JuanPZuluaga/accent-recog-slt2022/tree/main)
 
 ---
 
 ## Overview
 
-Accent classification over 16 English accents using a fine-tuned `wav2vec2-large-xlsr-53` model, evaluated on Mozilla Common Voice v11.
+Accent classification over **16 English accents** using a fine-tuned `wav2vec2-large-xlsr-53` backbone, evaluated on [Mozilla Common Voice v11](https://commonvoice.mozilla.org/en/datasets).
 
-| Split | Samples |
-|-------|---------|
-| Train | 45,464  |
-| Dev   | 1,086   |
-| Test  | 1,086   |
+| Split | Utterances | Duration |
+|-------|-----------|----------|
+| Train | 45.5k     | 51.7 hr  |
+| Dev   | 1.1k      | 1.3 hr   |
+| Test  | 1.1k      | 1.3 hr   |
 
-**Accents (16):** African, American, Australian, Bermudian, British, Canadian, Hong Kong, Indian, Irish, Malaysian, New Zealand, Philippine, Scottish, Singaporean, South Atlantic, Welsh
+**Accents (16):** African · American · Australian · Bermudian · British · Canadian · Hong Kong · Indian · Irish · Malaysian · New Zealand · Philippine · Scottish · Singaporean · South Atlantic · Welsh
 
 ---
 
@@ -25,52 +27,71 @@ Accent classification over 16 English accents using a fine-tuned `wav2vec2-large
 ```
 .
 ├── libs/
-│   ├── model.py          # w2v2XLSRModel wrapper around the SpeechBrain pretrained model
+│   ├── model.py          # w2v2XLSRModel — SpeechBrain wav2vec2 + pooling + classifier
 │   └── dataloader.py     # AccentDataset and accent_collate_fn
-├── data/
-│   ├── sample-00   
-│   ├── sample-01  
-...
-│   ├── cv-valid-test   
 ├── metadata/
-│   ├── train.csv         # train split (audio_path, duration, text, subject_id, utt_id, accent)
-│   ├── dev.csv           # dev split
-│   └── test.csv          # test split
-├── evaluation.ipynb      # Per-accent accuracy evaluation on the test set
+│   ├── train.csv         # columns: audio_path, duration, text, subject_id, utt_id, accent
+│   ├── dev.csv
+│   └── test.csv
+├── evaluation.ipynb      # per-accent and overall accuracy on the test set
 └── feature.ipynb         # 1024-dim embedding extraction + t-SNE visualization
 ```
 
 ---
 
+## Data
+
+The preprocessed dataset (16 kHz WAV, normalized transcripts, curated accent labels) is available for download:
+
+```bash
+# Download and extract
+wget -O CommonVoice_v11.zip "https://drive.google.com/file/d/1v-7_cnmVvet99CGbAbXRZHSssiOL9W80/view?usp=sharing"
+unzip CommonVoice_v11.zip
+```
+
+This produces a `data/` directory alongside the `metadata/` CSVs. The audio paths in the CSVs point to absolute paths on the original machine — update `audio_path` in the CSVs to match your local root if needed.
+
+<details>
+<summary>Rebuilding from raw Common Voice v11</summary>
+
+1. Download Common Voice v11 (English) from the [Mozilla website](https://commonvoice.mozilla.org/en/datasets) and place it under `raw_data/`.
+2. Run `preprocess.ipynb`, which:
+   - Converts MP3 audio to 16 kHz WAV
+   - Normalizes transcripts (uppercase, strips punctuation)
+   - Remaps raw accent labels to the 16 canonical names
+   - Writes processed audio to `data/` and metadata to `metadata/`
+
+</details>
+
+---
+
 ## Setup
-Please refer to the original author's repository [here](https://github.com/JuanPZuluaga/accent-recog-slt2022/tree/main).
 
----
-
-## Data Preparation
-
-We cleaned up the dataset and put it [here]()
-
----
+Please refer to the original repository for environment setup: [JuanPZuluaga/accent-recog-slt2022](https://github.com/JuanPZuluaga/accent-recog-slt2022/tree/main) 
 
 ## Evaluation
 
 Run `evaluation.ipynb` to compute per-accent and overall accuracy on the test set.
 
-The model (`w2v2XLSRModel`) wraps three SpeechBrain modules:
-- `wav2vec2` — feature extractor
-- `avg_pool` — statistics pooling over the time axis
-- `output_mlp` — 16-class linear classifier
+The model (`w2v2XLSRModel` in `libs/model.py`) wraps three SpeechBrain modules:
+
+| Module | Role |
+|--------|------|
+| `wav2vec2` | Contextual feature extraction |
+| `avg_pool` | Statistics pooling over the time axis → 1024-dim vector |
+| `output_mlp` | 16-class linear classifier |
 
 ---
 
 ## Feature Visualization
 
-Run `feature.ipynb` to extract 1024-dim pooled embeddings for the test set and visualize them with t-SNE.
+Run `feature.ipynb` to extract pooled 1024-dim embeddings for the test set and project them to 2D with t-SNE.
 
 ---
 
 ## Citation
+
+If you use this code or data, please cite the original paper:
 
 ```bibtex
 @article{zuluaga2023commonaccent,

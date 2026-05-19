@@ -3,5 +3,5 @@ data
 wav2vec2_checkpoints
 .claude
 .vscode
-preprocess.ipynb
 CommonVoice_v11.zip
+__pycache__
